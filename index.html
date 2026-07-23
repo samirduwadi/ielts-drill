@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IELTS Drill</title>
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --card2:#20242d; --line:#2b303b;
+    --tx:#e8eaf0; --dim:#9aa1b1; --faint:#6b7382;
+    --ok:#3ecf8e; --bad:#ff6b6b; --warn:#f0b429; --acc:#6c8cff;
+    --r:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx)}
+  body{
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    overscroll-behavior:none;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+  .scr{display:none} .scr.on{display:block}
+  h1{font-size:20px;margin:0;letter-spacing:-.02em}
+  h2{font-size:15px;margin:24px 0 10px;color:var(--dim);font-weight:600;
+     text-transform:uppercase;letter-spacing:.06em}
+  .muted{color:var(--dim)} .faint{color:var(--faint);font-size:13px}
+
+  /* header */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .streak{display:flex;align-items:center;gap:6px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+  .lvl{font-size:12px;color:var(--dim);text-align:right;line-height:1.3}
+
+  /* goal ring */
+  .goal{display:flex;align-items:center;gap:16px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:6px}
+  .ring{position:relative;width:64px;height:64px;flex:0 0 64px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring span{position:absolute;inset:0;display:grid;place-items:center;
+    font-size:14px;font-weight:700}
+  .goal .t{font-weight:600} .goal .s{font-size:13px;color:var(--dim)}
+
+  /* buttons */
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .btn{display:block;width:100%;background:var(--acc);color:#fff;font-weight:600;
+    padding:15px;border-radius:var(--r);font-size:16px;margin-top:10px}
+  .btn.sec{background:var(--card);border:1px solid var(--line);color:var(--tx)}
+  .btn:active{transform:scale(.985)}
+
+  /* section cards */
+  .card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px;margin-bottom:10px}
+  .card .ic{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:grid;
+    place-items:center;font-size:17px;background:var(--card2)}
+  .card .nm{font-weight:600;font-size:15px}
+  .card .sb{font-size:12.5px;color:var(--dim);margin-top:1px}
+  .pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 9px;
+    border-radius:999px;background:var(--card2);color:var(--dim);white-space:nowrap}
+  .pill.due{background:rgba(108,140,255,.16);color:#a9bcff}
+
+  /* session */
+  .bar{height:3px;background:var(--card2);border-radius:2px;overflow:hidden;margin-bottom:4px}
+  .bar>i{display:block;height:100%;background:var(--acc);transition:width .25s}
+  .shead{display:flex;justify-content:space-between;align-items:center;
+    font-size:12.5px;color:var(--dim);margin:8px 0 16px}
+  .x{font-size:22px;line-height:1;color:var(--faint);padding:0 4px}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:8px}
+  .psg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px;font-size:14.5px;line-height:1.62;color:#cfd4e0;margin-bottom:16px}
+  .q{font-size:18px;line-height:1.45;margin-bottom:18px}
+  .q.big{font-size:19px;font-weight:500}
+
+  /* answer options */
+  .opt{display:block;width:100%;text-align:left;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:9px;
+    font-size:15px;line-height:1.4}
+  .opt:disabled{opacity:1}
+  .opt.pick{border-color:var(--acc)}
+  .opt.right{border-color:var(--ok);background:rgba(62,207,142,.1)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+  .tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tri .opt{text-align:center;font-weight:700;padding:18px 6px;font-size:15px;margin:0}
+
+  /* word chips */
+  .words{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .w{background:var(--card);border:1px solid var(--line);border-radius:8px;
+    padding:9px 10px;font-size:16px;line-height:1.2}
+  .w.right{border-color:var(--ok);background:rgba(62,207,142,.14)}
+  .w.wrong{border-color:var(--bad);background:rgba(255,107,107,.14)}
+  .w.miss{border-color:var(--warn);background:rgba(240,180,41,.13)}
+
+  /* confidence + reveal */
+  .conf{margin-top:18px}
+  .conf p{font-size:13px;color:var(--dim);margin:0 0 8px;text-align:center}
+  .conf .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .conf button{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px;font-weight:600;font-size:15px}
+  .rv{margin-top:16px;border-radius:var(--r);padding:14px;border:1px solid var(--line);
+    background:var(--card)}
+  .rv .vd{font-weight:700;font-size:15px;margin-bottom:6px}
+  .rv .vd.ok{color:var(--ok)} .rv .vd.no{color:var(--bad)}
+  .rv .why{font-size:14.5px;line-height:1.55;color:#c7ccd8}
+  .rv .cor{font-size:15px;margin:8px 0 10px;padding:10px;border-radius:9px;
+    background:rgba(62,207,142,.1);color:#bdf0d8;line-height:1.45}
+  .flag{font-size:12px;color:var(--warn);margin-top:10px}
+
+  /* stats */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .stat .n{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .stat .l{font-size:12px;color:var(--dim);margin-top:2px}
+  .note{font-size:13px;line-height:1.55;color:var(--dim);
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);
+    border-radius:10px;padding:12px;margin-top:12px}
+  .trap{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px;margin-bottom:9px;font-size:14.5px;line-height:1.5}
+  .trap .m{font-size:12px;color:var(--bad);margin-top:6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .row2 .btn{margin-top:0}
+  .sw{display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:13px 14px;margin-bottom:9px;font-size:14.5px}
+  .sw b{font-weight:600}
+  .tg{width:46px;height:27px;border-radius:999px;background:var(--card2);
+    position:relative;flex:0 0 46px;transition:background .15s}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;
+    border-radius:50%;background:var(--faint);transition:.15s}
+  .tg.on{background:rgba(108,140,255,.35)}
+  .tg.on::after{left:22px;background:var(--acc)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:var(--card2);border:1px solid var(--line);border-radius:999px;
+    padding:10px 18px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ═══ HOME ═══ -->
+<section id="home" class="scr on">
+  <div class="top">
+    <h1>IELTS Drill</h1>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="lvl">Level <b id="hLvl">1</b><br><span id="hXp">0 XP</span></div>
+      <div class="streak"><span>🔥</span><span id="hStreak">0</span></div>
+    </div>
+  </div>
+
+  <div class="goal">
+    <div class="ring">
+      <svg width="64" height="64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#20242d" stroke-width="6"/>
+        <circle id="ringFg" cx="32" cy="32" r="27" fill="none" stroke="#6c8cff"
+                stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+      </svg>
+      <span id="ringTx">0</span>
+    </div>
+    <div>
+      <div class="t" id="goalT">Today's goal</div>
+      <div class="s" id="goalS">20 items — about four minutes</div>
+    </div>
+  </div>
+
+  <button class="btn" id="goMix">Start mixed session</button>
+
+  <h2>Or drill one thing</h2>
+  <button class="card" data-go="ng">
+    <div class="ic">⚖️</div>
+    <div><div class="nm">Not Given discipline</div>
+         <div class="sb">Reading · True / False / Not Given</div></div>
+    <div class="pill" id="pNg">0</div>
+  </button>
+  <button class="card" data-go="fix">
+    <div class="ic">🔧</div>
+    <div><div class="nm">Fix the sentence</div>
+         <div class="sb">Writing · grammatical accuracy</div></div>
+    <div class="pill" id="pFix">0</div>
+  </button>
+  <button class="card" data-go="para">
+    <div class="ic">🔁</div>
+    <div><div class="nm">Paraphrase match</div>
+         <div class="sb">Reading + Writing · precision</div></div>
+    <div class="pill" id="pPara">0</div>
+  </button>
+
+  <div class="row2">
+    <button class="btn sec" data-scr="traps">Your traps</button>
+    <button class="btn sec" data-scr="stats">Stats</button>
+  </div>
+</section>
+
+<!-- ═══ SESSION ═══ -->
+<section id="session" class="scr">
+  <div class="bar"><i id="sBar" style="width:0"></i></div>
+  <div class="shead">
+    <span id="sCount">1 / 20</span>
+    <button class="x" data-scr="home">✕</button>
+  </div>
+  <div id="sBody"></div>
+</section>
+
+<!-- ═══ DONE ═══ -->
+<section id="done" class="scr">
+  <div class="top"><h1>Session done</h1><button class="x" data-scr="home">✕</button></div>
+  <div class="grid">
+    <div class="stat"><div class="n" id="dAcc">0%</div><div class="l">Correct</div></div>
+    <div class="stat"><div class="n" id="dXp">+0</div><div class="l">XP earned</div></div>
+    <div class="stat"><div class="n" id="dSure">—</div><div class="l">Sure but wrong</div></div>
+    <div class="stat"><div class="n" id="dStreak">0</div><div class="l">Day streak</div></div>
+  </div>
+  <div class="note" id="dNote"></div>
+  <button class="btn" id="dAgain">Another session</button>
+  <button class="btn sec" data-scr="home">Home</button>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<section id="stats" class="scr">
+  <div class="top"><h1>Stats</h1><button class="x" data-scr="home">✕</button></div>
+  <div class="grid">
+    <div class="stat"><div class="n" id="stSeen">0</div><div class="l">Items answered</div></div>
+    <div class="stat"><div class="n" id="stAcc">0%</div><div class="l">Lifetime accuracy</div></div>
+    <div class="stat"><div class="n" id="stCal">—</div><div class="l">Sure but wrong</div></div>
+    <div class="stat"><div class="n" id="stLearn">0</div><div class="l">Items retired</div></div>
+  </div>
+  <div class="note" id="stNote"></div>
+
+  <h2>By section</h2>
+  <div id="stSec"></div>
+
+  <h2>Settings</h2>
+  <div class="sw"><div><b>Confidence check</b><br><span class="faint">Tracks how often you are sure and wrong</span></div>
+    <div class="tg on" id="tgConf"></div></div>
+  <div class="sw"><div><b>Session length</b><br><span class="faint" id="lenLbl">20 items</span></div>
+    <button class="pill" id="lenBtn">Change</button></div>
+  <button class="btn sec" id="reset" style="margin-top:18px">Reset all progress</button>
+</section>
+
+<!-- ═══ TRAPS ═══ -->
+<section id="traps" class="scr">
+  <div class="top"><h1>Your traps</h1><button class="x" data-scr="home">✕</button></div>
+  <p class="faint" style="margin-top:-6px">Items you have got wrong three or more times. These are
+     what belongs in the error log — reason, not correction.</p>
+  <div id="trapList"></div>
+  <button class="btn sec" id="copyTraps">Copy for error log</button>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="items.js"></script>
+<script>
+/* ─────────── state ─────────── */
+const KEY = 'ielts-drill-v1';
+const INTERVALS = [0, 1, 2, 4, 8, 21];   // Leitner box → days until due
+const TODAY = () => new Date().toISOString().slice(0,10);
+
+const DEFAULT = {
+  xp:0, streak:0, lastDay:null, goalHitDay:null, doneToday:0, goal:20, len:20, conf:true,
+  seen:0, correct:0, sureN:0, sureWrong:0,
+  cards:{}   // id -> {box, due, wrong, seen}
+};
+let S = load();
+
+function load(){
+  try{ return Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY)||'{}')); }
+  catch(e){ return Object.assign({}, DEFAULT); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* roll the day over: reset today's count, break the streak on a missed day.
+   The streak hangs off goalHitDay, not off opening the app — a day you did
+   four items is a day you skipped. */
+function rollDay(){
+  const t = TODAY();
+  if(S.lastDay === t) return;
+  if(S.goalHitDay){
+    const gap = Math.round((new Date(t) - new Date(S.goalHitDay)) / 864e5);
+    if(gap > 1) S.streak = 0;
+  }
+  S.doneToday = 0; S.lastDay = t; save();
+}
+
+/* ─────────── item pool ─────────── */
+const ALL = [
+  ...NG_ITEMS.map(i => ({...i, type:'ng'})),
+  ...FIX_ITEMS.map(i => ({...i, type:'fix'})),
+  ...PARA_ITEMS.map(i => ({...i, type:'para'}))
+];
+const BY_ID = Object.fromEntries(ALL.map(i => [i.id, i]));
+const LABEL = {ng:'Not Given', fix:'Fix the sentence', para:'Paraphrase match'};
+
+function card(id){ return S.cards[id] || (S.cards[id] = {box:0, due:TODAY(), wrong:0, seen:0}); }
+function isDue(id){
+  const c = S.cards[id];
+  if(!c) return true;                     // never seen = available
+  return c.due <= TODAY();
+}
+function dueCount(type){ return ALL.filter(i => i.type===type && isDue(i.id)).length; }
+
+/* Build a queue: due-and-seen first (spaced repetition earns its keep),
+   then unseen, then — only if nothing is left — the soonest-due items. */
+function buildQueue(type, n){
+  const pool = type==='mix' ? ALL : ALL.filter(i => i.type===type);
+  const seenDue  = pool.filter(i =>  S.cards[i.id] && isDue(i.id));
+  const unseen   = pool.filter(i => !S.cards[i.id]);
+  const rest     = pool.filter(i =>  S.cards[i.id] && !isDue(i.id))
+                       .sort((a,b) => S.cards[a.id].due.localeCompare(S.cards[b.id].due));
+  shuffle(seenDue); shuffle(unseen);
+  let q = [...seenDue, ...unseen, ...rest].slice(0, n);
+  shuffle(q);
+  return q;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } }
+
+/* ─────────── navigation ─────────── */
+function show(id){
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id===id));
+  window.scrollTo(0,0);
+  if(id==='home')  renderHome();
+  if(id==='stats') renderStats();
+  if(id==='traps') renderTraps();
+}
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-scr]');  if(nav) show(nav.dataset.scr);
+  const go  = e.target.closest('[data-go]');   if(go)  start(go.dataset.go);
+});
+document.getElementById('goMix').onclick = () => start('mix');
+document.getElementById('dAgain').onclick = () => start(sess ? sess.type : 'mix');
+
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 1700);
+}
+
+/* ─────────── home ─────────── */
+function renderHome(){
+  rollDay();
+  document.getElementById('hStreak').textContent = S.streak;
+  document.getElementById('hXp').textContent = S.xp + ' XP';
+  document.getElementById('hLvl').textContent = level(S.xp);
+  const pct = Math.min(1, S.doneToday / S.goal);
+  document.getElementById('ringFg').style.strokeDashoffset = 169.6 * (1-pct);
+  document.getElementById('ringTx').textContent = S.doneToday;
+  const hit = S.doneToday >= S.goal;
+  document.getElementById('goalT').textContent = hit ? 'Goal hit today' : "Today's goal";
+  document.getElementById('goalS').textContent = hit
+    ? 'Streak is safe. Anything more is a bonus.'
+    : (S.goal - S.doneToday) + ' more items — about ' + Math.max(1, Math.round((S.goal-S.doneToday)*12/60)) + ' min';
+
+  [['ng','pNg'],['fix','pFix'],['para','pPara']].forEach(([t,el]) => {
+    const d = dueCount(t), node = document.getElementById(el);
+    node.textContent = d ? d + ' due' : 'clear';
+    node.className = 'pill' + (d ? ' due' : '');
+  });
+}
+function level(xp){ return Math.floor(Math.sqrt(xp/120)) + 1; }
+
+/* ─────────── session ─────────── */
+let sess = null;
+
+function start(type){
+  rollDay();
+  const q = buildQueue(type, S.len);
+  if(!q.length){ toast('No items available'); return; }
+  sess = {type, q, i:0, right:0, xp:0, sure:0, sureWrong:0, answered:false, again:[]};
+  show('session'); renderItem();
+}
+
+function renderItem(){
+  const it = sess.q[sess.i];
+  sess.answered = false; sess.correction = null; sess.mark = null;
+  document.getElementById('sCount').textContent = (sess.i+1) + ' / ' + sess.q.length;
+  document.getElementById('sBar').style.width = (sess.i / sess.q.length * 100) + '%';
+  const b = document.getElementById('sBody');
+  b.innerHTML = '';
+
+  const tag = el('div','tag', LABEL[it.type]);
+  b.appendChild(tag);
+
+  if(it.type === 'ng')   renderNG(b, it);
+  if(it.type === 'fix')  renderFix(b, it);
+  if(it.type === 'para') renderPara(b, it);
+}
+
+function el(t, cls, txt){
+  const n = document.createElement(t);
+  if(cls) n.className = cls;
+  if(txt != null) n.textContent = txt;
+  return n;
+}
+
+/* — Not Given — */
+function renderNG(b, it){
+  b.appendChild(el('div','psg', PASSAGES[it.p]));
+  b.appendChild(el('div','q big', it.s));
+  const keys = [['T','True'],['F','False'],['NG','Not Given']];
+  const row = el('div','tri');
+  keys.forEach(([k,lab]) => {
+    const btn = el('button','opt', lab);
+    btn.onclick = () => {
+      row.querySelectorAll('.opt').forEach(o => o.disabled = true);
+      btn.classList.add('pick');
+      answered(b, it, k === it.a, null, () => {
+        row.querySelectorAll('.opt').forEach((o,idx) => {
+          o.classList.remove('pick');
+          if(keys[idx][0] === it.a) o.classList.add('right');
+          else if(keys[idx][0] === k) o.classList.add('wrong');
+        });
+      });
+    };
+    row.appendChild(btn);
+  });
+  b.appendChild(row);
+}
+
+/* — Fix the sentence — */
+function parseFix(s){
+  const raw = s.split(/\s+/);
+  const marked = [];
+  const words = raw.map((w,i) => {
+    if(w.includes('*')){ marked.push(i); return w.replace(/\*/g,''); }
+    return w;
+  });
+  // a span may run across several words; treat first→last marked as the range
+  const lo = marked[0], hi = marked[marked.length-1];
+  return {words, lo, hi};
+}
+function fixedSentence(it){
+  const {words, lo, hi} = parseFix(it.s);
+  const out = words.slice(0, lo);
+  if(it.fix) out.push(it.fix);
+  out.push(...words.slice(hi+1));
+  let s = out.join(' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function renderFix(b, it){
+  const {words, lo, hi} = parseFix(it.s);
+  b.appendChild(el('div','q', 'One word is wrong. Tap it.'));
+  const box = el('div','words');
+  words.forEach((w,i) => {
+    const btn = el('button','w', w);
+    btn.onclick = () => {
+      const right = i >= lo && i <= hi;
+      box.querySelectorAll('.w').forEach(n => n.disabled = true);
+      btn.classList.add('pick');
+      answered(b, it, right, fixedSentence(it), () => {
+        box.querySelectorAll('.w').forEach((n,j) => {
+          n.classList.remove('pick');
+          if(j >= lo && j <= hi) n.classList.add(right ? 'right' : 'miss');
+          else if(j === i) n.classList.add('wrong');
+        });
+      });
+    };
+    box.appendChild(btn);
+  });
+  b.appendChild(box);
+}
+
+/* — Paraphrase — */
+function renderPara(b, it){
+  b.appendChild(el('div','psg', it.s));
+  b.appendChild(el('div','q', 'Which says the same thing?'));
+  const order = it.o.map((t,i) => ({t, i}));
+  shuffle(order);
+  const box = el('div');
+  order.forEach(({t,i}) => {
+    const btn = el('button','opt', t);
+    btn.onclick = () => {
+      box.querySelectorAll('.opt').forEach(o => o.disabled = true);
+      btn.classList.add('pick');
+      answered(b, it, i === it.a, null, () => {
+        box.querySelectorAll('.opt').forEach((o,j) => {
+          o.classList.remove('pick');
+          if(order[j].i === it.a) o.classList.add('right');
+          else if(order[j].i === i) o.classList.add('wrong');
+        });
+      });
+    };
+    box.appendChild(btn);
+  });
+  b.appendChild(box);
+}
+
+/* — after an answer: confidence FIRST, then reveal.
+     markFn paints the right/wrong colours and must not run before the
+     confidence tap, or the question answers itself. — */
+function answered(b, it, right, correctionText, markFn){
+  if(sess.answered) return;
+  sess.answered = true; sess.correction = correctionText; sess.mark = markFn;
+  if(S.conf){
+    const c = el('div','conf');
+    c.appendChild(el('p', null, 'Before you see the answer — how sure were you?'));
+    const row = el('div','row');
+    [['Sure',true],['Not sure',false]].forEach(([lab,val]) => {
+      const btn = el('button', null, lab);
+      btn.onclick = () => { c.remove(); reveal(b, it, right, val); };
+      row.appendChild(btn);
+    });
+    c.appendChild(row);
+    b.appendChild(c);
+    c.scrollIntoView({behavior:'smooth', block:'end'});
+  } else {
+    reveal(b, it, right, null);
+  }
+}
+
+function reveal(b, it, right, sure){
+  if(sess.mark) sess.mark();
+  /* score the card */
+  const c = card(it.id);
+  c.seen++;
+  if(right){ c.box = Math.min(c.box + 1, INTERVALS.length - 1); }
+  else     { c.box = 0; c.wrong++; if(!sess.again.includes(it)) sess.again.push(it); }
+  const d = new Date(); d.setDate(d.getDate() + INTERVALS[c.box]);
+  c.due = d.toISOString().slice(0,10);
+
+  S.seen++; if(right) S.correct++;
+  if(sure !== null){ if(sure){ S.sureN++; sess.sure++; if(!right){ S.sureWrong++; sess.sureWrong++; } } }
+  const gain = right ? 10 : 4;
+  S.xp += gain; sess.xp += gain; if(right) sess.right++;
+  S.doneToday++;
+  save();
+
+  /* draw the explanation */
+  const rv = el('div','rv');
+  const vd = el('div','vd ' + (right ? 'ok' : 'no'), right ? 'Correct' : 'Not this one');
+  rv.appendChild(vd);
+  if(sess.correction) rv.appendChild(el('div','cor', sess.correction));
+  if(it.tag) rv.appendChild(el('div','tag', it.tag));
+  rv.appendChild(el('div','why', it.why));
+  if(sure && !right) rv.appendChild(el('div','flag',
+    'You were sure and wrong. That is the gap worth closing — this one goes in the error log.'));
+  if(c.wrong >= 3) rv.appendChild(el('div','flag', 'Missed ' + c.wrong + ' times. Flagged as a trap.'));
+  b.appendChild(rv);
+
+  const next = el('button','btn', sess.i + 1 < sess.q.length ? 'Next' : 'Finish');
+  next.onclick = () => {
+    sess.i++;
+    if(sess.i < sess.q.length) renderItem();
+    else if(sess.again.length){          // wrong answers come back once, now
+      sess.q = sess.q.concat(sess.again); sess.again = [];
+      renderItem();
+    }
+    else finish();
+  };
+  b.appendChild(next);
+  rv.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function finish(){
+  /* streak: only counts on the day the goal is met */
+  if(S.doneToday >= S.goal && S.goalHitDay !== TODAY()){
+    S.streak++; S.goalHitDay = TODAY(); S.xp += 25; sess.xp += 25;
+  }
+  save();
+  const acc = Math.round(sess.right / sess.q.length * 100);
+  document.getElementById('dAcc').textContent = acc + '%';
+  document.getElementById('dXp').textContent  = '+' + sess.xp;
+  document.getElementById('dSure').textContent = sess.sure
+    ? Math.round(sess.sureWrong / sess.sure * 100) + '%' : '—';
+  document.getElementById('dStreak').textContent = S.streak;
+
+  let note;
+  if(sess.sure >= 3 && sess.sureWrong / sess.sure > 0.2)
+    note = 'You were confident and wrong ' + sess.sureWrong + ' times. That gap is the thing to watch — '
+         + 'it is the same number AGENTS.md tracks between your guessed band and your real one. '
+         + 'When it reaches zero you can see your own errors, and the writing starts moving on its own.';
+  else if(acc >= 85)
+    note = 'Strong round. The items you cleared move out to a longer interval and will come back when '
+         + 'they are close to being forgotten, not before.';
+  else if(acc < 55)
+    note = 'Low round, which is what a new drill looks like — the misses return tomorrow. Read the '
+         + 'reason, not the answer. That distinction is the whole mechanism.';
+  else
+    note = 'Everything you missed comes back tomorrow. Check Your traps before your next writing task.';
+  document.getElementById('dNote').textContent = note;
+  show('done');
+}
+
+/* ─────────── stats ─────────── */
+function renderStats(){
+  document.getElementById('stSeen').textContent = S.seen;
+  document.getElementById('stAcc').textContent  = S.seen ? Math.round(S.correct/S.seen*100)+'%' : '0%';
+  document.getElementById('stCal').textContent  = S.sureN ? Math.round(S.sureWrong/S.sureN*100)+'%' : '—';
+  const retired = Object.values(S.cards).filter(c => c.box >= 4).length;
+  document.getElementById('stLearn').textContent = retired + ' / ' + ALL.length;
+
+  const cal = S.sureN ? S.sureWrong/S.sureN : null;
+  document.getElementById('stNote').textContent =
+    cal === null ? 'Answer a few items with the confidence check on and the calibration number appears here.'
+    : cal > 0.2  ? 'Sure but wrong is above 20 per cent. You cannot yet see your own errors, which is exactly why the band sits where it does. Read the reasons, not the answers.'
+    : cal > 0.08 ? 'Sure but wrong is in a normal range. Keep it falling — the number to beat is your own, not anyone else’s.'
+                 : 'Your confidence is well calibrated. When you feel sure, you are right. That is the state where writing starts improving on its own.';
+
+  const box = document.getElementById('stSec'); box.innerHTML = '';
+  ['ng','fix','para'].forEach(t => {
+    const items = ALL.filter(i => i.type===t);
+    const done  = items.filter(i => S.cards[i.id]).length;
+    const c = el('div','card');
+    c.innerHTML = '<div><div class="nm">'+LABEL[t]+'</div><div class="sb">'+done+' of '+items.length+' items started</div></div>'
+                + '<div class="pill">'+dueCount(t)+' due</div>';
+    box.appendChild(c);
+  });
+}
+
+document.getElementById('tgConf').onclick = function(){
+  S.conf = !S.conf; this.classList.toggle('on', S.conf); save();
+  toast(S.conf ? 'Confidence check on' : 'Confidence check off');
+};
+document.getElementById('lenBtn').onclick = () => {
+  const opts = [10, 20, 30, 50];
+  S.len = opts[(opts.indexOf(S.len) + 1) % opts.length];
+  S.goal = Math.min(S.goal, 20);
+  document.getElementById('lenLbl').textContent = S.len + ' items';
+  save(); toast('Sessions are now ' + S.len + ' items');
+};
+document.getElementById('reset').onclick = () => {
+  if(!confirm('Erase all progress, streak and XP? This cannot be undone.')) return;
+  localStorage.removeItem(KEY); S = load(); rollDay(); renderStats(); toast('Progress erased');
+};
+
+/* ─────────── traps ─────────── */
+function trapList(){
+  return Object.entries(S.cards)
+    .filter(([id,c]) => c.wrong >= 3 && BY_ID[id])
+    .sort((a,b) => b[1].wrong - a[1].wrong)
+    .map(([id,c]) => ({it: BY_ID[id], c}));
+}
+function renderTraps(){
+  const box = document.getElementById('trapList'); box.innerHTML = '';
+  const list = trapList();
+  if(!list.length){
+    box.appendChild(el('div','note','Nothing flagged yet. An item lands here after you have missed it '
+      + 'three times — at that point it is a pattern, not a slip.'));
+    return;
+  }
+  list.forEach(({it,c}) => {
+    const d = el('div','trap');
+    d.appendChild(el('div', null, it.type==='fix' ? it.s.replace(/\*/g,'') : it.s));
+    d.appendChild(el('div','m', 'Missed ' + c.wrong + ' times · ' + (it.tag || LABEL[it.type])));
+    d.appendChild(el('div','why faint', it.why));
+    box.appendChild(d);
+  });
+}
+document.getElementById('copyTraps').onclick = () => {
+  const list = trapList();
+  if(!list.length){ toast('Nothing to copy yet'); return; }
+  const txt = 'Drill traps — ' + TODAY() + '\n\n' + list.map(({it,c}) =>
+    '- ' + (it.tag || LABEL[it.type]) + ' (missed ' + c.wrong + '): '
+    + (it.type==='fix' ? it.s.replace(/\*/g,'') : it.s) + '\n  Reason: ' + it.why).join('\n\n');
+  navigator.clipboard.writeText(txt).then(
+    () => toast('Copied — paste into the error log'),
+    () => toast('Copy failed; select the text manually'));
+};
+
+/* ─────────── boot ─────────── */
+rollDay();
+document.getElementById('tgConf').classList.toggle('on', S.conf);
+document.getElementById('lenLbl').textContent = S.len + ' items';
+renderHome();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

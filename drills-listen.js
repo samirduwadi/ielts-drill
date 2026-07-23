@@ -29,46 +29,67 @@
    Test on the phone, not just the laptop — mobile Chrome requires speech to be
    triggered by a user gesture, so an autoplay on render may silently fail. */
 
+/* Voice list loads asynchronously in Chrome — getVoices() is empty on the first
+   call. Resolve it once at load and keep the result. */
+let PREFERRED_VOICE = null;
+function pickVoice() {
+  if (!window.speechSynthesis) return;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return;
+  PREFERRED_VOICE = voices.find(v => v.lang && v.lang.replace('_','-').startsWith('en-GB'))
+                 || voices.find(v => v.lang && v.lang.startsWith('en'))
+                 || null;
+}
+if (window.speechSynthesis) {
+  pickVoice();
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+}
+
 function renderDictation(b, it) {
   b.appendChild(el('div', 'q', it.prompt));
 
-  let remainingReplays = 3;
+  const canSpeak = !!window.speechSynthesis;
+  if (!canSpeak) b.appendChild(el('div', 'psg', 'Speech is unavailable on this browser. Text: ' + it.say));
+
+  /* First play is an explicit tap. Mobile Chrome refuses speech that is not
+     triggered by a user gesture, and an autoplay would fail silently on the
+     one device this drill is actually for — while still burning a play. */
+  let plays = 0;
+  const MAX_PLAYS = 3;                    // first play + 2 replays
+
   function speak() {
-    if (!window.speechSynthesis) {
-      b.appendChild(el('div', 'psg', 'Speech not available. Text: ' + it.say));
-      return;
-    }
+    if (!canSpeak) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(it.say);
-    const voices = window.speechSynthesis.getVoices();
-    const gb = voices.find(v => v.lang.startsWith('en-GB'));
-    const en = voices.find(v => v.lang.startsWith('en'));
-    if (gb) u.voice = gb;
-    else if (en) u.voice = en;
+    if (PREFERRED_VOICE) u.voice = PREFERRED_VOICE;
+    u.lang = 'en-GB';
     u.rate = 0.95;
     window.speechSynthesis.speak(u);
   }
 
-  speak();
-  remainingReplays--;
-
-  const replayBox = el('div');
-  const replayBtn = el('button', 'btn sec', '\u{1F50A} Replay (' + remainingReplays + ' left)');
+  const replayBtn = el('button', 'btn sec', '\u{25B6} Play');
+  function label() {
+    const left = MAX_PLAYS - plays;
+    replayBtn.textContent = plays === 0 ? '\u{25B6} Play'
+      : '\u{1F50A} Replay (' + (left > 0 ? left + ' left' : 'none left') + ')';
+    replayBtn.disabled = left <= 0;
+  }
   replayBtn.onclick = function() {
-    if (remainingReplays <= 0) return;
-    speak();
-    remainingReplays--;
-    replayBtn.textContent = '\u{1F50A} Replay (' + (remainingReplays > 0 ? remainingReplays + ' left' : 'none left') + ')';
-    replayBtn.disabled = remainingReplays <= 0;
+    if (plays >= MAX_PLAYS) return;
+    speak(); plays++; label();
   };
-  replayBox.appendChild(replayBtn);
-  b.appendChild(replayBox);
+  if (!canSpeak) replayBtn.disabled = true;
+  b.appendChild(replayBtn);
 
   const input = el('input');
   input.type = 'text';
-  input.autocapitalize = 'off';
-  input.autocorrect = 'off';
-  input.spellcheck = false;
+  /* These must be attributes, not properties — autocorrect and autocomplete are
+     not reflected by property assignment on all engines, and the whole point of
+     this drill is an input that does not quietly fix his spelling. */
+  input.setAttribute('autocapitalize', 'off');
+  input.setAttribute('autocorrect', 'off');
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('spellcheck', 'false');
   input.style.cssText = 'width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);' +
     'background:var(--card);color:var(--tx);font:inherit;font-size:16px;margin:12px 0;outline:none';
 

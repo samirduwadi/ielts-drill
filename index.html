@@ -360,7 +360,8 @@ function buildQueue(type, n){
 
   return q;
 }
-function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } }
+/* shuffles in place AND returns the array, so `q = shuffle(x)` is safe */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
 /* ─────────── navigation ─────────── */
 function show(id){
@@ -736,7 +737,7 @@ importInput.onchange = e => {
     try { incoming = JSON.parse(reader.result); }
     catch(err){ toast('Invalid JSON file'); importInput.value = ''; return; }
     /* validate expected keys */
-    const required = ['xp','streak','seen','correct','cards','tags'];
+    const required = ['xp','streak','seen','correct','cards','tags','sureN','sureWrong'];
     for(const k of required){
       if(!(k in incoming)){ toast('Missing field: ' + k); importInput.value = ''; return; }
     }
@@ -758,6 +759,10 @@ importInput.onchange = e => {
     if(incoming.streak > S.streak) S.streak = incoming.streak;
     if(incoming.seen > S.seen) S.seen = incoming.seen;
     if(incoming.correct > S.correct) S.correct = incoming.correct;
+    /* calibration history — the most important number in this app, so it must
+       survive a restore. sureN and sureWrong move together or the ratio lies. */
+    if(incoming.sureN > S.sureN){ S.sureN = incoming.sureN; S.sureWrong = incoming.sureWrong; }
+    if(incoming.goalHitDay && incoming.goalHitDay > (S.goalHitDay || '')) S.goalHitDay = incoming.goalHitDay;
     for(const [id, c] of Object.entries(incoming.cards)){
       const cur = S.cards[id] || {box:0, due:'2000-01-01', wrong:0, seen:0};
       S.cards[id] = {

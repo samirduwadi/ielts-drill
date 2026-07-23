@@ -111,5 +111,52 @@ const NG_ITEMS = [
   { id: "ng46", p: "noise", s: "Restricting vehicle access to streets reduces noise levels.", a: "T",
     why: "Eight units lower on restricted-access streets supports this. The statement is a general claim, and the passage gives the data." },
   { id: "ng47", p: "noise", s: "The review found that noise exposure caused health problems for residents.", a: "NG",
-    why: "The review assessed noise levels but did not assess health outcomes. Correlation data without outcome data cannot support a causal claim." }
+    why: "The review assessed noise levels but did not assess health outcomes. Correlation data without outcome data cannot support a causal claim." },
+
+  { id: "ng48", p: "glacier", s: "Glacial meltwater supplies drinking water to about a quarter of the world's population.", a: "T",
+    why: "Approximately one-quarter is directly restated. Precise fractions given in the passage are safe to convert to looser equivalents." },
+  { id: "ng49", p: "glacier", s: "The study recommends building reservoirs to capture glacial meltwater.", a: "NG",
+    why: "No recommendation appears in the passage. A logical next step you can imagine is still Not Given — the text did not say it." },
+  { id: "ng50", p: "glacier", s: "Most Himalayan glaciers will retain at least a third of their volume by 2100.", a: "F",
+    why: "'Could lose two-thirds' expresses possibility; 'will retain' expresses certainty. 'Many' also becomes 'most'. Shifting modality or expanding a quantifier makes a statement False." },
+
+  { id: "ng51", p: "algae", s: "Several governments have announced funding for research into algae-based biofuels.", a: "T",
+    why: "Direct restatement. When a passage sentence maps cleanly onto the statement, trust it — not every item is a trap." },
+  { id: "ng52", p: "algae", s: "The pilot facility in California produces algae-based jet fuel at a profit.", a: "F",
+    why: "'Makes production uneconomical even at pilot scale' contradicts profitability. 'Uneconomical' is the word that kills the claim." },
+  { id: "ng53", p: "algae", s: "Microalgae are the most promising source of renewable jet fuel.", a: "NG",
+    why: "The passage never compares algae to other fuel sources. A superlative the text does not make is Not Given regardless of plausibility." },
+
+  { id: "ng54", p: "tea", s: "India is the world's second-largest tea producer.", a: "T",
+    why: "'Second-largest producer globally after China' is a direct match. Comparative rank statements are True when the passage names the position." },
+  { id: "ng55", p: "tea", s: "Tea production in Assam has increased steadily since 2020.", a: "NG",
+    why: "The passage gives a single-year figure and no trend at all. Any direction of change is outside the text." },
+  { id: "ng56", p: "tea", s: "Most Indian tea is grown outside Assam and West Bengal.", a: "F",
+    why: "'The majority is grown in Assam and West Bengal' directly contradicts 'outside'. This is a plain factual reversal." },
+
+  { id: "ng57", p: "desal", s: "Saudi Arabia accounts for roughly one-fifth of global desalination capacity.", a: "T",
+    why: "20 per cent is one-fifth. Fraction-to-percentage conversion is a core IELTS skill — know the common benchmarks by heart." },
+  { id: "ng58", p: "desal", s: "Desalination plants in Saudi Arabia run entirely on solar power.", a: "F",
+    why: "'A Saudi plant uses solar for a portion' is limited to one facility and partial use. The statement makes it all plants and exclusive — both expansions are wrong." },
+  { id: "ng59", p: "desal", s: "Desalination produces more freshwater than any other method of freshwater production.", a: "NG",
+    why: "The passage gives global output but never mentions alternative methods. A comparison the text does not make is Not Given, even if you think it is obvious." },
+
+  { id: "ng60", p: "bamboo", s: "Bamboo has been used in construction for centuries across the world.", a: "F",
+    why: "'Parts of Asia' limits the geography; 'across the world' expands it to everywhere. Substituting a broader scope for a narrow one makes the statement False." },
+  { id: "ng61", p: "bamboo", s: "Laminated bamboo beams are cheaper to produce than steel beams.", a: "NG",
+    why: "Cost is never mentioned. A plausible advantage you can infer is not in the passage — only what is written counts." },
+  { id: "ng62", p: "bamboo", s: "Bamboo construction faces regulatory barriers to widespread adoption.", a: "T",
+    why: "'Faces regulatory and supply-chain barriers' is the exact claim. When the passage language and the statement overlap this closely, answer True." },
+
+  { id: "ng63", p: "micro", s: "Microplastics have been detected in all of the world's oceans.", a: "T",
+    why: "'All oceans' restates 'across all oceans'. The statement is a synonym swap, nothing more." },
+  { id: "ng64", p: "micro", s: "The health effects of microplastic ingestion on marine life are well documented.", a: "F",
+    why: "'Still poorly understood' contradicts 'well documented'. Adverbs of certainty often decide True versus False." },
+  { id: "ng65", p: "micro", s: "Microplastic concentrations are higher in the Pacific than in other oceans.", a: "NG",
+    why: "The passage gives a mass estimate for the Pacific but makes no comparison with other oceans. Comparative claims require comparative evidence in the text." },
+
+  { id: "ng66", p: "exam", s: "Students from higher socioeconomic backgrounds reported exam-related stress more frequently.", a: "T",
+    why: "The passage states exactly this. When the passage and the statement agree on the direction of an association, it is True." },
+  { id: "ng67", p: "exam", s: "Exam stress caused poorer long-term academic outcomes for students.", a: "NG",
+    why: "The study did not track long-term outcomes. A causal claim about something the study never measured is Not Given, not False." }
 ];

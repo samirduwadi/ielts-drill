@@ -226,7 +226,12 @@
     <div class="tg on" id="tgConf"></div></div>
   <div class="sw"><div><b>Session length</b><br><span class="faint" id="lenLbl">20 items</span></div>
     <button class="pill" id="lenBtn">Change</button></div>
-  <button class="btn sec" id="reset" style="margin-top:18px">Reset all progress</button>
+  <div class="row2" style="margin-top:18px">
+    <button class="btn sec" id="exportBtn">Export progress</button>
+    <button class="btn sec" id="importBtn">Import progress</button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+  <button class="btn sec" id="reset" style="margin-top:10px">Reset all progress</button>
 </section>
 
 <!-- ═══ TRAPS ═══ -->
@@ -655,6 +660,72 @@ document.getElementById('lenBtn').onclick = () => {
 document.getElementById('reset').onclick = () => {
   if(!confirm('Erase all progress, streak and XP? This cannot be undone.')) return;
   localStorage.removeItem(KEY); S = load(); rollDay(); renderStats(); toast('Progress erased');
+};
+
+/* ─────────── Package 7 — export / import ─────────── */
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ielts-drill-' + TODAY() + '.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('Progress exported');
+};
+
+const importInput = document.getElementById('importFile');
+document.getElementById('importBtn').onclick = () => importInput.click();
+importInput.onchange = e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let incoming;
+    try { incoming = JSON.parse(reader.result); }
+    catch(err){ toast('Invalid JSON file'); importInput.value = ''; return; }
+    /* validate expected keys */
+    const required = ['xp','streak','seen','correct','cards','tags'];
+    for(const k of required){
+      if(!(k in incoming)){ toast('Missing field: ' + k); importInput.value = ''; return; }
+    }
+    if(typeof incoming.cards !== 'object' || typeof incoming.tags !== 'object'){
+      toast('Invalid data shape'); importInput.value = ''; return;
+    }
+    /* compute diff for the confirmation */
+    const oldCardCount = Object.keys(S.cards).length;
+    const newCardCount = Object.keys(incoming.cards).length;
+    const msg = 'Import will:\n'
+      + '  · XP: ' + S.xp + ' → ' + (S.xp > incoming.xp ? S.xp : incoming.xp) + '\n'
+      + '  · Streak: ' + S.streak + ' → ' + (S.streak > incoming.streak ? S.streak : incoming.streak) + '\n'
+      + '  · Items seen: ' + S.seen + ' → ' + (S.seen > incoming.seen ? S.seen : incoming.seen) + '\n'
+      + '  · Cards tracked: ' + oldCardCount + ' → ' + (oldCardCount > newCardCount ? oldCardCount : newCardCount) + '\n'
+      + '\n(Merge keeps the higher number for XP, streak, seen, and for each card the higher box and later due.)';
+    if(!confirm(msg)){ importInput.value = ''; return; }
+    /* merge — keep the higher/better value */
+    if(incoming.xp > S.xp) S.xp = incoming.xp;
+    if(incoming.streak > S.streak) S.streak = incoming.streak;
+    if(incoming.seen > S.seen) S.seen = incoming.seen;
+    if(incoming.correct > S.correct) S.correct = incoming.correct;
+    for(const [id, c] of Object.entries(incoming.cards)){
+      const cur = S.cards[id] || {box:0, due:'2000-01-01', wrong:0, seen:0};
+      S.cards[id] = {
+        box: c.box > cur.box ? c.box : cur.box,
+        due: c.due > cur.due ? c.due : cur.due,
+        wrong: Math.max(c.wrong, cur.wrong || 0),
+        seen: Math.max(c.seen, cur.seen || 0)
+      };
+    }
+    for(const [tag, tg] of Object.entries(incoming.tags)){
+      const cur = S.tags[tag] || {seen:0, right:0};
+      S.tags[tag] = {
+        seen: Math.max(tg.seen, cur.seen),
+        right: Math.max(tg.right, cur.right)
+      };
+    }
+    save(); renderStats(); importInput.value = '';
+    toast('Progress imported and merged');
+  };
+  reader.readAsText(file);
 };
 
 /* ─────────── traps ─────────── */

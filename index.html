@@ -170,6 +170,7 @@
   </div>
 
   <button class="btn" id="goMix">Start mixed session</button>
+  <button class="btn sec" id="goWeak" style="margin-top:10px" data-go="weak">Weak spots session</button>
 
   <h2>Or drill one thing</h2>
   <div id="drillList"></div>
@@ -305,9 +306,29 @@ function isDue(id){
 }
 function dueCount(type){ return ALL.filter(i => i.type===type && isDue(i.id)).length; }
 
+/* Weak-tag helpers — Package 8. A tag qualifies when seen >= 4 and accuracy < 60%. */
+function weakTagSet(){
+  const tags = new Set();
+  for(const [tag, v] of Object.entries(S.tags))
+    if(v.seen >= 4 && v.right / v.seen < 0.6) tags.add(tag);
+  return tags;
+}
+function weakTagItems(pool){
+  const tags = weakTagSet();
+  if(tags.size < 3) return [];
+  const p = pool || ALL;
+  return p.filter(i => i.tag && tags.has(i.tag));
+}
+
 /* Build a queue: due-and-seen first (spaced repetition earns its keep),
-   then unseen, then — only if nothing is left — the soonest-due items. */
+   then unseen, then — only if nothing is left — the soonest-due items.
+   For mixed sessions, bias toward weak-tag items: about 1/3 of the queue,
+   never more than half. */
 function buildQueue(type, n){
+  if(type === 'weak'){
+    const wt = weakTagItems(); shuffle(wt);
+    return wt.slice(0, n);
+  }
   const pool = type==='mix' ? ALL : ALL.filter(i => i.type===type);
   const seenDue  = pool.filter(i =>  S.cards[i.id] && isDue(i.id));
   const unseen   = pool.filter(i => !S.cards[i.id]);
@@ -316,6 +337,27 @@ function buildQueue(type, n){
   shuffle(seenDue); shuffle(unseen);
   let q = [...seenDue, ...unseen, ...rest].slice(0, n);
   shuffle(q);
+
+  /* Weight for mixed sessions: trade in non-weak items for weak ones */
+  if(type === 'mix'){
+    const wt = weakTagItems();
+    if(wt.length){
+      const weakSet = new Set(wt.map(i => i.id));
+      const weak = q.filter(i => weakSet.has(i.id));
+      const strong = q.filter(i => !weakSet.has(i.id));
+      const target = Math.round(n * 0.35);
+      if(weak.length < target){
+        const extras = wt.filter(i => !q.includes(i));
+        shuffle(extras);
+        weak.push(...extras.slice(0, target - weak.length));
+      }
+      const cap = Math.floor(n * 0.5);
+      const finalWeak = weak.slice(0, cap);
+      const finalStrong = strong.slice(0, n - finalWeak.length);
+      q = shuffle(finalWeak.concat(finalStrong));
+    }
+  }
+
   return q;
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } }
@@ -366,6 +408,16 @@ function renderHome(){
       + '<div class="pill' + (due ? ' due' : '') + '">' + (due ? due + ' due' : 'clear') + '</div>';
     list.appendChild(b);
   });
+
+  /* Weak spots button — Package 8 */
+  const weakBtn = document.getElementById('goWeak');
+  if(weakTagSet().size >= 3){
+    weakBtn.style.display = '';
+    const wt = weakTagItems();
+    weakBtn.textContent = 'Weak spots (' + wt.length + ' items)';
+  } else {
+    weakBtn.style.display = 'none';
+  }
 }
 function level(xp){ return Math.floor(Math.sqrt(xp/120)) + 1; }
 

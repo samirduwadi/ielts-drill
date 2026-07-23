@@ -91,8 +91,8 @@ const NG_ITEMS = [
     why: "March 2024 is early in the year. A looser temporal description that fits within the known range is True." },
   { id: "ng38", p: "tram", s: "The extension was profitable within its first three months.", a: "F",
     why: "Patronage exceeded projections but operating losses persisted. Revenue above forecast does not equal profit." },
-  { id: "ng39", p: "tram", s: "The tram journey from the terminus to the central station takes half an hour.", a: "F",
-    why: "27 minutes is an average, but 'half an hour' means 30. Rounding 27 up to 30 changes the fact — three minutes is small but the passage is exact." },
+  { id: "ng39", p: "tram", s: "The average journey from the terminus to the central station takes under half an hour.", a: "T",
+    why: "27 minutes is less than 30. Convert the words to numbers before judging — half an hour, a quarter of an hour and three-quarters of an hour all appear as traps." },
 
   { id: "ng40", p: "plastic", s: "The enzyme was discovered in a bacterium.", a: "T",
     why: "The passage states this. When a statement lifts language directly from the passage, trust it." },
@@ -117,8 +117,8 @@ const NG_ITEMS = [
     why: "Approximately one-quarter is directly restated. Precise fractions given in the passage are safe to convert to looser equivalents." },
   { id: "ng49", p: "glacier", s: "The study recommends building reservoirs to capture glacial meltwater.", a: "NG",
     why: "No recommendation appears in the passage. A logical next step you can imagine is still Not Given — the text did not say it." },
-  { id: "ng50", p: "glacier", s: "Most Himalayan glaciers will retain at least a third of their volume by 2100.", a: "F",
-    why: "'Could lose two-thirds' expresses possibility; 'will retain' expresses certainty. 'Many' also becomes 'most'. Shifting modality or expanding a quantifier makes a statement False." },
+  { id: "ng50", p: "glacier", s: "Most Himalayan glaciers will retain at least a third of their volume by 2100.", a: "NG",
+    why: "Losing two-thirds means retaining a third, so the passage does not contradict this. But it says 'many' glaciers 'could' — the statement says 'most' will. Unsupported certainty is Not Given; only an actual contradiction is False." },
 
   { id: "ng51", p: "algae", s: "Several governments have announced funding for research into algae-based biofuels.", a: "T",
     why: "Direct restatement. When a passage sentence maps cleanly onto the statement, trust it — not every item is a trap." },
@@ -160,8 +160,8 @@ const NG_ITEMS = [
   { id: "ng67", p: "exam", s: "Exam stress caused poorer long-term academic outcomes for students.", a: "NG",
     why: "The study did not track long-term outcomes. A causal claim about something the study never measured is Not Given, not False." },
 
-  { id: "ng68", p: "apiary", s: "The number of urban beehives in London exceeds 600.", a: "F",
-    why: "'Over 600 by 2023' means the figure is above 600, not merely that it is 600 or fewer. Reading the comparison direction carefully is essential." },
+  { id: "ng68", p: "apiary", s: "The number of urban apiaries in London exceeds 600.", a: "T",
+    why: "'Over 600 by 2023' means above 600, which is what 'exceeds' says. Read the direction of a comparison before answering — over, above and more than all point the same way." },
   { id: "ng69", p: "apiary", s: "Honey from urban hives contains more lead than honey from rural ones.", a: "NG",
     why: "Trace lead levels are reported for urban honey, but no comparison is made with rural honey. A comparison the passage does not draw is Not Given." },
   { id: "ng70", p: "apiary", s: "Beekeeping associations have called for mandatory hive registration.", a: "T",
@@ -182,7 +182,7 @@ const NG_ITEMS = [
     why: "No information about who funded or built the corridor appears. A plausible detail you assume is still Not Given." },
 
   { id: "ng77", p: "uni", s: "The decline in international enrolments was caused by stricter visa rules.", a: "NG",
-    why: "The passage says university administrators attribute the fall to both stricter visas and Canadian competition. Attribution by administrators is their opinion, not established fact — but the passage does not contradict the claim either, so it is slightly closer to True than Not Given. However, the passage does not independently confirm that visas caused the decline — it reports what administrators believe. A reported claim is not a confirmed cause." },
+    why: "The passage reports what administrators believe, and they name two causes. A cause reported as someone's opinion is not a cause the passage establishes — watch 'attribute', 'claim', 'according to'." },
   { id: "ng78", p: "uni", s: "Domestic student numbers also fell during the same period.", a: "F",
     why: "'Domestic enrolments were unaffected' directly contradicts a fall. When an item states the passage explicitly denies it, do not overthink." },
   { id: "ng79", p: "uni", s: "Canadian universities are competing with Australian ones for international students.", a: "T",

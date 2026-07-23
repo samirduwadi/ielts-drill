@@ -158,5 +158,59 @@ const NG_ITEMS = [
   { id: "ng66", p: "exam", s: "Students from higher socioeconomic backgrounds reported exam-related stress more frequently.", a: "T",
     why: "The passage states exactly this. When the passage and the statement agree on the direction of an association, it is True." },
   { id: "ng67", p: "exam", s: "Exam stress caused poorer long-term academic outcomes for students.", a: "NG",
-    why: "The study did not track long-term outcomes. A causal claim about something the study never measured is Not Given, not False." }
+    why: "The study did not track long-term outcomes. A causal claim about something the study never measured is Not Given, not False." },
+
+  { id: "ng68", p: "apiary", s: "The number of urban beehives in London exceeds 600.", a: "F",
+    why: "'Over 600 by 2023' means the figure is above 600, not merely that it is 600 or fewer. Reading the comparison direction carefully is essential." },
+  { id: "ng69", p: "apiary", s: "Honey from urban hives contains more lead than honey from rural ones.", a: "NG",
+    why: "Trace lead levels are reported for urban honey, but no comparison is made with rural honey. A comparison the passage does not draw is Not Given." },
+  { id: "ng70", p: "apiary", s: "Beekeeping associations have called for mandatory hive registration.", a: "T",
+    why: "'Called for mandatory registration' matches the statement directly. Straightforward True items exist to catch overthinking." },
+
+  { id: "ng71", p: "migrant", s: "Most migrant workers in the study used public clinics for healthcare.", a: "F",
+    why: "'The majority reported using informal health networks rather than public clinics' contradicts the statement directly. 'Rather than' signals a contrast." },
+  { id: "ng72", p: "migrant", s: "Income levels were examined as a factor in healthcare access.", a: "F",
+    why: "The passage explicitly states that income levels were not examined. When a statement contradicts an explicit claim, it is False, not Not Given." },
+  { id: "ng73", p: "migrant", s: "Language barriers were identified as a significant obstacle.", a: "T",
+    why: "'Frequently cited as an obstacle' supports this directly. A statement that is weaker than the passage is still True." },
+
+  { id: "ng74", p: "transit", s: "The new transit corridor has dedicated bus lanes.", a: "T",
+    why: "'Dedicated lanes' is quoted directly from the passage. When language is close, trust the match." },
+  { id: "ng75", p: "transit", s: "Construction of the extension is expected to begin in 2027.", a: "NG",
+    why: "The passage says plans have been announced to extend the corridor by 2027, but 'announced plans' is not the same as construction beginning. Proposed is not action." },
+  { id: "ng76", p: "transit", s: "The corridor was built in partnership with private companies.", a: "NG",
+    why: "No information about who funded or built the corridor appears. A plausible detail you assume is still Not Given." },
+
+  { id: "ng77", p: "uni", s: "The decline in international enrolments was caused by stricter visa rules.", a: "NG",
+    why: "The passage says university administrators attribute the fall to both stricter visas and Canadian competition. Attribution by administrators is their opinion, not established fact — but the passage does not contradict the claim either, so it is slightly closer to True than Not Given. However, the passage does not independently confirm that visas caused the decline — it reports what administrators believe. A reported claim is not a confirmed cause." },
+  { id: "ng78", p: "uni", s: "Domestic student numbers also fell during the same period.", a: "F",
+    why: "'Domestic enrolments were unaffected' directly contradicts a fall. When an item states the passage explicitly denies it, do not overthink." },
+  { id: "ng79", p: "uni", s: "Canadian universities are competing with Australian ones for international students.", a: "T",
+    why: "'Increased competition from Canadian institutions' implies exactly this rivalry. The comparison is made by the passage, not inferred by the reader." },
+
+  { id: "ng80", p: "reef", s: "Coral fragments are grown in underwater nurseries as part of restoration.", a: "T",
+    why: "The passage states this directly. When a factual claim in the statement matches the passage, mark it True." },
+  { id: "ng81", p: "reef", s: "Restoration projects have reversed the decline of the Great Barrier Reef.", a: "F",
+    why: "'Restoration cannot keep pace with the rate of bleaching' contradicts the idea that decline has been reversed. Restoration is happening but losing ground." },
+  { id: "ng82", p: "reef", s: "Marine heatwaves are the only threat to coral reefs.", a: "NG",
+    why: "The passage mentions bleaching from marine heatwaves as a specific concern but never says it is the only threat. An exclusive claim requires evidence of exclusion." },
+
+  { id: "ng83", p: "dementia", s: "The study included people aged 65 and older.", a: "T",
+    why: "15,000 adults aged over 65 — this is a restatement of the study population. Population descriptions in True items are usually that simple." },
+  { id: "ng84", p: "dementia", s: "Weekly social activities reduce the risk of dementia.", a: "F",
+    why: "The researchers found a correlational relationship and stated it was not proven causal. 'Reduce the risk' implies causation, which the passage explicitly disclaims." },
+  { id: "ng85", p: "dementia", s: "The study controlled for physical activity levels.", a: "T",
+    why: "'Controlled for factors including education level and physical activity' — the passage explicitly states this. Read the controlled variables before marking them as absent." },
+
+  { id: "ng86", p: "freight", s: "Electric trucks currently make up less than 2 per cent of EU heavy goods vehicles.", a: "T",
+    why: "The passage states this figure directly. A straightforward percentage match is True." },
+  { id: "ng87", p: "freight", s: "The 20 per cent target for electric truck share by 2030 has been formally adopted.", a: "F",
+    why: "The passage says 'could rise to 20 per cent' and that charging infrastructure 'has not yet been funded'. A Commission projection is a forecast, not a binding target. 'Could' expresses possibility, not commitment." },
+  { id: "ng88", p: "freight", s: "Battery costs have continued their current trajectory.", a: "NG",
+    why: "The projection 'assumes' battery costs continue their trajectory. An assumption for a scenario is not a statement about what has actually happened. Watch conditional framing." },
+
+  { id: "ng89", p: "coral", s: "The new technique improves coral larvae survival rates.", a: "T",
+    why: "1 per cent to 40 per cent is an improvement. The direction is clear and the passage states it." },
+  { id: "ng90", p: "coral", s: "Field trials have already begun on degraded reef sites.", a: "F",
+    why: "'Are scheduled to begin next year' contradicts 'have already begun'. The passage gives a future date, not a past event." }
 ];

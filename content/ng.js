@@ -64,5 +64,52 @@ const NG_ITEMS = [
   { id: "ng26", p: "week", s: "Staff turnover more than halved in the first year.", a: "T",
     why: "18 to 7 is more than half. Half of 18 is 9, and 7 is below that." },
   { id: "ng27", p: "week", s: "Other companies in the sector have since adopted a four-day week.", a: "NG",
-    why: "The passage covers one company only. What the rest of the sector did is outside the text." }
+    why: "The passage covers one company only. What the rest of the sector did is outside the text." },
+
+  { id: "ng28", p: "solar", s: "Environmental concerns were the main reason households installed solar panels.", a: "F",
+    why: "The passage ranks environmental concerns third, behind financial savings and energy independence. Ranked lists mean a claim that picks the wrong position is False, even if the item appears somewhere." },
+  { id: "ng29", p: "solar", s: "The study included more than a thousand households.", a: "T",
+    why: "1,200 is more than 1,000. When a passage gives an exact figure, any statement that undershoots it in the same direction is True." },
+  { id: "ng30", p: "solar", s: "Solar panel installation costs have fallen in recent years.", a: "NG",
+    why: "The passage gives motivations for adoption but never mentions installation costs. A plausible real-world trend the passage does not address is Not Given." },
+
+  { id: "ng31", p: "peat", s: "Peat extraction for horticulture is now illegal in Ireland.", a: "F",
+    why: "'Restricted' is not the same as illegal. A restriction limits an activity; outlawing it eliminates it entirely. Conflating the two is a classic overstatement trap." },
+  { id: "ng32", p: "peat", s: "Peatlands store more carbon than forests of the same area.", a: "T",
+    why: "'Per hectare' allows the direct comparison, and the passage says peatlands store more. The only trick here is reading the comparative correctly." },
+  { id: "ng33", p: "peat", s: "Affected workers have been compensated by the government.", a: "NG",
+    why: "A proposed compensation scheme with no details finalised has not paid anyone. Proposal is not action." },
+
+  { id: "ng34", p: "coding", s: "Computational thinking is part of the national curriculum in Estonian primary schools.", a: "T",
+    why: "The passage states this directly. Straightforward True items exist to catch the overscanner who assumes every question is a trick." },
+  { id: "ng35", p: "coding", s: "Girls are more likely than boys to study coding at university level.", a: "F",
+    why: "The passage says the gap narrows at university level, which means boys' higher participation rate shrinks but does not reverse. Narrowing is not inverting." },
+  { id: "ng36", p: "coding", s: "Finland has introduced coding classes in its own primary schools.", a: "NG",
+    why: "Finland's education ministry has shown interest, but interest in another country's programme is not evidence of adoption at home." },
+
+  { id: "ng37", p: "tram", s: "The tram extension was finished in early 2024.", a: "T",
+    why: "March 2024 is early in the year. A looser temporal description that fits within the known range is True." },
+  { id: "ng38", p: "tram", s: "The extension was profitable within its first three months.", a: "F",
+    why: "Patronage exceeded projections but operating losses persisted. Revenue above forecast does not equal profit." },
+  { id: "ng39", p: "tram", s: "The tram journey from the terminus to the central station takes half an hour.", a: "F",
+    why: "27 minutes is an average, but 'half an hour' means 30. Rounding 27 up to 30 changes the fact — three minutes is small but the passage is exact." },
+
+  { id: "ng40", p: "plastic", s: "The enzyme was discovered in a bacterium.", a: "T",
+    why: "The passage states this. When a statement lifts language directly from the passage, trust it." },
+  { id: "ng41", p: "plastic", s: "The enzyme is already being used in commercial recycling plants.", a: "F",
+    why: "'Commercial-scale deployment remains several years away' contradicts this. The distance between lab and commercial use is often the fact that makes an item False." },
+  { id: "ng42", p: "plastic", s: "The enzyme breaks down all types of plastic waste.", a: "NG",
+    why: "The passage specifies polyethylene terephthalate only. Effectiveness on other plastics is never discussed." },
+
+  { id: "ng43", p: "vaccine", s: "The vaccine reduced malaria hospital admissions by over a third.", a: "T",
+    why: "39 per cent is over a third. Fraction-to-percentage conversion — a third is 33 per cent." },
+  { id: "ng44", p: "vaccine", s: "The trial included children older than five.", a: "F",
+    why: "'Aged six months to five years' is an upper bound of five. 'Older than five' is outside that range." },
+  { id: "ng45", p: "vaccine", s: "Efficacy varied by region.", a: "T",
+    why: "'Efficacy varied by region' is quoted directly from the researchers' caution. The passage explicitly provides this information." },
+
+  { id: "ng46", p: "noise", s: "Restricting vehicle access to streets reduces noise levels.", a: "T",
+    why: "Eight units lower on restricted-access streets supports this. The statement is a general claim, and the passage gives the data." },
+  { id: "ng47", p: "noise", s: "The review found that noise exposure caused health problems for residents.", a: "NG",
+    why: "The review assessed noise levels but did not assess health outcomes. Correlation data without outcome data cannot support a causal claim." }
 ];

@@ -1,8 +1,12 @@
 /* Offline cache. Bump CACHE whenever index.html or items.js changes,
    otherwise the installed app keeps serving the old copy. */
-const CACHE = 'ielts-drill-v1';
-const FILES = ['./', './index.html', './items.js', './manifest.webmanifest',
-               './icon-192.png', './icon-512.png'];
+const CACHE = 'ielts-drill-v2';
+const FILES = ['./', './index.html', './manifest.webmanifest',
+               './icon-192.png', './icon-512.png',
+               './drills.js', './drills-listen.js',
+               './content/passages.js', './content/ng.js', './content/fix.js',
+               './content/para.js', './content/listen.js', './content/task1.js',
+               './content/combine.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

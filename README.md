@@ -11,11 +11,19 @@ structural, and that is what the daily Task 2 write→mark→rewrite cycles are 
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app — markup, styles, logic |
-| `items.js` | All drill content. The only file you normally edit |
+| `index.html` | App shell, scoring core, generic renderers |
+| `drills.js` | Drill registry — one entry per drill |
+| `drills-listen.js` | Dictation renderer (Package 4, not yet built) |
+| `content/*.js` | All drill content, one file per drill |
+| `validate.js` | `node validate.js` — content checks, run before every merge |
+| `WORK-PACKAGES.md` | Briefs for agents extending the app |
 | `sw.js` | Service worker, for offline use |
 | `manifest.webmanifest` | Makes it installable to the home screen |
 | `make-icons.js` | Regenerates the icons. Run once, already done |
+
+A drill whose content file is empty is hidden from the home screen
+automatically, so new drills appear the moment their content lands — no code
+change required.
 
 No build step, no dependencies, no backend. Progress lives in the browser's
 `localStorage` on the device — it does not sync between phone and laptop, and
@@ -37,8 +45,9 @@ never correction.
 
 ## Adding items
 
-Append to the arrays in `items.js`. Ids must be unique and must never be reused —
-progress is stored against them.
+Append to the array in the relevant `content/*.js` file. Each file's header
+documents its schema. Ids must be unique and must never be reused or renumbered —
+progress is keyed to them.
 
 ```js
 // Not Given — `p` keys into PASSAGES, `a` is "T" | "F" | "NG"
@@ -48,11 +57,21 @@ progress is stored against them.
 // `fix` is the replacement; "" means the word should be deleted.
 { id:"fx29", s:"The data *are* wrong.", fix:"is", tag:"agreement", why:"..." }
 
-// Paraphrase — `a` is the index of the true paraphrase in `o` (options are shuffled)
+// Paraphrase / Task 1 / combining — `a` indexes `o`, which is shuffled at render
 { id:"pp23", s:"Source phrase.", o:["true one","near miss","reversed","wrong scope"], a:0, why:"..." }
 ```
 
-After editing, bump `CACHE` in `sw.js` (`ielts-drill-v1` → `-v2`), or installed
+Then run the validator, which must exit 0:
+
+```bash
+node validate.js
+```
+
+It catches schema breaks, duplicate ids and text, thin explanations, unbalanced
+answer keys, and the generated-content tell where the correct option is reliably
+the longest. It cannot tell you an answer key is *right* — that needs a human.
+
+After editing, bump `CACHE` in `sw.js` (`ielts-drill-v2` → `-v3`), or installed
 copies keep serving the old content.
 
 ## Running it locally

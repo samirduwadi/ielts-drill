@@ -172,24 +172,7 @@
   <button class="btn" id="goMix">Start mixed session</button>
 
   <h2>Or drill one thing</h2>
-  <button class="card" data-go="ng">
-    <div class="ic">⚖️</div>
-    <div><div class="nm">Not Given discipline</div>
-         <div class="sb">Reading · True / False / Not Given</div></div>
-    <div class="pill" id="pNg">0</div>
-  </button>
-  <button class="card" data-go="fix">
-    <div class="ic">🔧</div>
-    <div><div class="nm">Fix the sentence</div>
-         <div class="sb">Writing · grammatical accuracy</div></div>
-    <div class="pill" id="pFix">0</div>
-  </button>
-  <button class="card" data-go="para">
-    <div class="ic">🔁</div>
-    <div><div class="nm">Paraphrase match</div>
-         <div class="sb">Reading + Writing · precision</div></div>
-    <div class="pill" id="pPara">0</div>
-  </button>
+  <div id="drillList"></div>
 
   <div class="row2">
     <button class="btn sec" data-scr="traps">Your traps</button>
@@ -235,6 +218,9 @@
   <h2>By section</h2>
   <div id="stSec"></div>
 
+  <h2 id="stWeakH" style="display:none">Weakest tags</h2>
+  <div id="stWeak"></div>
+
   <h2>Settings</h2>
   <div class="sw"><div><b>Confidence check</b><br><span class="faint">Tracks how often you are sure and wrong</span></div>
     <div class="tg on" id="tgConf"></div></div>
@@ -255,7 +241,15 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="items.js"></script>
+<script src="content/passages.js"></script>
+<script src="content/ng.js"></script>
+<script src="content/fix.js"></script>
+<script src="content/para.js"></script>
+<script src="content/listen.js"></script>
+<script src="content/task1.js"></script>
+<script src="content/combine.js"></script>
+<script src="drills.js"></script>
+<script src="drills-listen.js"></script>
 <script>
 /* ─────────── state ─────────── */
 const KEY = 'ielts-drill-v1';
@@ -265,7 +259,8 @@ const TODAY = () => new Date().toISOString().slice(0,10);
 const DEFAULT = {
   xp:0, streak:0, lastDay:null, goalHitDay:null, doneToday:0, goal:20, len:20, conf:true,
   seen:0, correct:0, sureN:0, sureWrong:0,
-  cards:{}   // id -> {box, due, wrong, seen}
+  cards:{},  // id  -> {box, due, wrong, seen}
+  tags:{}    // tag -> {seen, right}   — what Package 8 routes on
 };
 let S = load();
 
@@ -289,13 +284,13 @@ function rollDay(){
 }
 
 /* ─────────── item pool ─────────── */
-const ALL = [
-  ...NG_ITEMS.map(i => ({...i, type:'ng'})),
-  ...FIX_ITEMS.map(i => ({...i, type:'fix'})),
-  ...PARA_ITEMS.map(i => ({...i, type:'para'}))
-];
+/* Types in registry order, skipping drills whose content file is still empty. */
+const TYPES = Object.keys(DRILLS)
+  .filter(t => DRILLS[t].items().length)
+  .sort((a,b) => DRILLS[a].order - DRILLS[b].order);
+const ALL = TYPES.flatMap(t => DRILLS[t].items().map(i => ({...i, type:t})));
 const BY_ID = Object.fromEntries(ALL.map(i => [i.id, i]));
-const LABEL = {ng:'Not Given', fix:'Fix the sentence', para:'Paraphrase match'};
+const LABEL = Object.fromEntries(Object.entries(DRILLS).map(([t,d]) => [t, d.label]));
 
 function card(id){ return S.cards[id] || (S.cards[id] = {box:0, due:TODAY(), wrong:0, seen:0}); }
 function isDue(id){
@@ -357,10 +352,14 @@ function renderHome(){
     ? 'Streak is safe. Anything more is a bonus.'
     : (S.goal - S.doneToday) + ' more items — about ' + Math.max(1, Math.round((S.goal-S.doneToday)*12/60)) + ' min';
 
-  [['ng','pNg'],['fix','pFix'],['para','pPara']].forEach(([t,el]) => {
-    const d = dueCount(t), node = document.getElementById(el);
-    node.textContent = d ? d + ' due' : 'clear';
-    node.className = 'pill' + (d ? ' due' : '');
+  const list = document.getElementById('drillList'); list.innerHTML = '';
+  TYPES.forEach(t => {
+    const d = DRILLS[t], due = dueCount(t);
+    const b = el('button','card'); b.dataset.go = t;
+    b.innerHTML = '<div class="ic">' + d.icon + '</div>'
+      + '<div><div class="nm">' + d.label + '</div><div class="sb">' + d.sub + '</div></div>'
+      + '<div class="pill' + (due ? ' due' : '') + '">' + (due ? due + ' due' : 'clear') + '</div>';
+    list.appendChild(b);
   });
 }
 function level(xp){ return Math.floor(Math.sqrt(xp/120)) + 1; }
@@ -387,9 +386,12 @@ function renderItem(){
   const tag = el('div','tag', LABEL[it.type]);
   b.appendChild(tag);
 
-  if(it.type === 'ng')   renderNG(b, it);
-  if(it.type === 'fix')  renderFix(b, it);
-  if(it.type === 'para') renderPara(b, it);
+  const fn = RENDERERS[DRILLS[it.type].renderer];
+  if(typeof fn !== 'function'){
+    b.appendChild(el('div','note', 'This drill has no renderer yet.'));
+    return;
+  }
+  fn(b, it);
 }
 
 function el(t, cls, txt){
@@ -399,8 +401,8 @@ function el(t, cls, txt){
   return n;
 }
 
-/* — Not Given — */
-function renderNG(b, it){
+/* — judge: True / False / Not Given — */
+function renderJudge(b, it){
   b.appendChild(el('div','psg', PASSAGES[it.p]));
   b.appendChild(el('div','q big', it.s));
   const keys = [['T','True'],['F','False'],['NG','Not Given']];
@@ -443,7 +445,7 @@ function fixedSentence(it){
   let s = out.join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function renderFix(b, it){
+function renderWordPick(b, it){
   const {words, lo, hi} = parseFix(it.s);
   b.appendChild(el('div','q', 'One word is wrong. Tap it.'));
   const box = el('div','words');
@@ -466,10 +468,11 @@ function renderFix(b, it){
   b.appendChild(box);
 }
 
-/* — Paraphrase — */
-function renderPara(b, it){
-  b.appendChild(el('div','psg', it.s));
-  b.appendChild(el('div','q', 'Which says the same thing?'));
+/* — choice: four shuffled options. Shared by paraphrase, Task 1 and combining,
+     which is why new content-only drills need no new code. — */
+function renderChoice(b, it){
+  b.appendChild(el('div','psg', it.context || it.s));
+  b.appendChild(el('div','q', it.prompt || DRILLS[it.type].prompt || 'Choose the best option.'));
   const order = it.o.map((t,i) => ({t, i}));
   shuffle(order);
   const box = el('div');
@@ -490,6 +493,15 @@ function renderPara(b, it){
   });
   b.appendChild(box);
 }
+
+/* Renderer lookup used by renderItem. `dictation` is a getter so the app still
+   runs while drills-listen.js is an unimplemented stub. */
+const RENDERERS = {
+  judge: renderJudge,
+  wordpick: renderWordPick,
+  choice: renderChoice,
+  get dictation(){ return typeof renderDictation === 'function' ? renderDictation : null; }
+};
 
 /* — after an answer: confidence FIRST, then reveal.
      markFn paints the right/wrong colours and must not run before the
@@ -525,6 +537,9 @@ function reveal(b, it, right, sure){
   c.due = d.toISOString().slice(0,10);
 
   S.seen++; if(right) S.correct++;
+  const tag = it.tag || LABEL[it.type];
+  const tg = S.tags[tag] || (S.tags[tag] = {seen:0, right:0});
+  tg.seen++; if(right) tg.right++;
   if(sure !== null){ if(sure){ S.sureN++; sess.sure++; if(!right){ S.sureWrong++; sess.sureWrong++; } } }
   const gain = right ? 10 : 4;
   S.xp += gain; sess.xp += gain; if(right) sess.right++;
@@ -603,13 +618,26 @@ function renderStats(){
                  : 'Your confidence is well calibrated. When you feel sure, you are right. That is the state where writing starts improving on its own.';
 
   const box = document.getElementById('stSec'); box.innerHTML = '';
-  ['ng','fix','para'].forEach(t => {
+  TYPES.forEach(t => {
     const items = ALL.filter(i => i.type===t);
     const done  = items.filter(i => S.cards[i.id]).length;
     const c = el('div','card');
     c.innerHTML = '<div><div class="nm">'+LABEL[t]+'</div><div class="sb">'+done+' of '+items.length+' items started</div></div>'
                 + '<div class="pill">'+dueCount(t)+' due</div>';
     box.appendChild(c);
+  });
+
+  /* weakest tags — needs enough attempts to mean anything */
+  const weak = Object.entries(S.tags).filter(([,v]) => v.seen >= 4)
+    .map(([k,v]) => ({k, pct: v.right/v.seen, seen: v.seen}))
+    .sort((a,b) => a.pct - b.pct).slice(0, 6);
+  const wbox = document.getElementById('stWeak'); wbox.innerHTML = '';
+  document.getElementById('stWeakH').style.display = weak.length ? '' : 'none';
+  weak.forEach(w => {
+    const c = el('div','card');
+    c.innerHTML = '<div><div class="nm">'+w.k+'</div><div class="sb">'+w.seen+' attempts</div></div>'
+                + '<div class="pill'+(w.pct < 0.6 ? ' due' : '')+'">'+Math.round(w.pct*100)+'%</div>';
+    wbox.appendChild(c);
   });
 }
 

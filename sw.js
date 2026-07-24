@@ -1,6 +1,6 @@
 /* Offline cache. Bump CACHE whenever index.html or items.js changes,
    otherwise the installed app keeps serving the old copy. */
-const CACHE = 'ielts-drill-v3';
+const CACHE = 'ielts-drill-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png',
                './drills.js', './drills-listen.js',
